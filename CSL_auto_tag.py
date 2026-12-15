@@ -4,12 +4,12 @@ from titlecase import titlecase
 CLI=argparse.ArgumentParser()
 
 
-Me = {'family':'Skeeter','given':'June'}
-
 exclude = ['and','the','one']
 
 class cslTags():
-    def __init__(self,cslFile):
+    def __init__(self,cslFile,Me=None):
+        if Me is not None and 'et-al-min' not in Me:
+            Me['et-al-min'] = 3
         outputName = cslFile.split('.json')[0]+'_autofmt.json'
         
         with open(cslFile, 'r', encoding='utf-8') as f:
@@ -26,8 +26,14 @@ class cslTags():
                 rec.pop('accessed')
             if 'author' not in rec:
                 print('No Authors: ',rec)
-                exit()
             else:
+                if Me is not None:
+                    rec['total-author-count'] = len(rec['author'])
+                    Me_order = sum([i +1 if (p['family'].lower() == Me['family'].lower() and 'given' in p and p['given'].lower().startswith(Me['given'].lower())) else 0 for i, p in enumerate(rec['author']) ])
+                    if Me_order > Me['et-al-min']:
+                        rec['Me-order'] = Me_order
+                    else:
+                        rec['Me-order'] = None
                 if 'family' in rec['author'][0]:
                     name = rec['author'][0]['family']
                 else:
