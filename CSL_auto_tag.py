@@ -1,5 +1,6 @@
 import json
 import argparse
+from titlecase import titlecase
 CLI=argparse.ArgumentParser()
 
 
@@ -19,6 +20,8 @@ class cslTags():
 
         sorted = []
         for ix,rec in enumerate(data):
+            if 'title' in rec:
+                rec['title'] = titlecase(rec['title'])
             if 'accessed' in rec and rec['type'] == 'article-journal':
                 rec.pop('accessed')
             if 'author' not in rec:
