@@ -1,6 +1,13 @@
 import json
 import argparse
-from titlecase import titlecase
+try:
+    from titlecase import titlecase
+except:
+    if not input('titlecase package required.  Install now y/n?').lower()=='y': exit()
+    import subprocess
+    import sys
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "titlecase"])
+    from titlecase import titlecase
 CLI=argparse.ArgumentParser()
 
 
